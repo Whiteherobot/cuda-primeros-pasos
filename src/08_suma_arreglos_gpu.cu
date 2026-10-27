@@ -1,41 +1,41 @@
-// Capítulo 3: reservar arreglos en la GPU y sumarlos con un kernel.
-#include <cstdio> // Permite imprimir los resultados en la terminal.
-#include "book.h" // Incluye las definiciones comunes del proyecto.
 
-#define N 10 // Define la cantidad de elementos de cada arreglo.
+#include <cstdio> // Permite imprimir los resultados.
+#include "book.h" // Incluye las utilidades comunes.
 
-__global__ void add(const int *a, const int *b, int *c) { // Kernel que suma los arreglos en la GPU.
-    int tid = blockIdx.x * blockDim.x + threadIdx.x; // Calcula el índice único del hilo.
-    if (tid < N) c[tid] = a[tid] + b[tid]; // Suma un elemento si el índice está dentro del arreglo.
-} // Termina el kernel de suma.
+#define N 10 // Define la cantidad de elementos.
+
+__global__ void add(const int *a, const int *b, int *c) { // Suma los arreglos en la GPU.
+    int tid = blockIdx.x * blockDim.x + threadIdx.x; // Calcula el índice global del hilo.
+    if (tid < N) c[tid] = a[tid] + b[tid]; // Suma un elemento válido.
+}
 
 int main() { // Punto de entrada del programa.
-    int a[N], b[N], c[N]; // Declara los arreglos que viven inicialmente en la CPU.
-    int *dev_a, *dev_b, *dev_c; // Declara punteros para los arreglos de la GPU.
+    int a[N], b[N], c[N]; // Declara los arreglos de la CPU.
+    int *dev_a, *dev_b, *dev_c; // Declara los punteros de la GPU.
 
-    cudaMalloc(reinterpret_cast<void **>(&dev_a), N * sizeof(int)); // Reserva memoria para a en la GPU.
-    cudaMalloc(reinterpret_cast<void **>(&dev_b), N * sizeof(int)); // Reserva memoria para b en la GPU.
-    cudaMalloc(reinterpret_cast<void **>(&dev_c), N * sizeof(int)); // Reserva memoria para c en la GPU.
+    cudaMalloc(reinterpret_cast<void **>(&dev_a), N * sizeof(int)); // Reserva a en la GPU.
+    cudaMalloc(reinterpret_cast<void **>(&dev_b), N * sizeof(int)); // Reserva b en la GPU.
+    cudaMalloc(reinterpret_cast<void **>(&dev_c), N * sizeof(int)); // Reserva c en la GPU.
 
-    for (int i = 0; i < N; ++i) { // Recorre las posiciones para preparar los datos en la CPU.
-        a[i] = -i; // Guarda el valor negativo del índice en a.
-        b[i] = i * i; // Guarda el cuadrado del índice en b.
-    } // Termina la inicialización de los arreglos.
+    for (int i = 0; i < N; ++i) { // Inicializa los arreglos.
+        a[i] = -i; // Guarda el negativo del índice.
+        b[i] = i * i; // Guarda el cuadrado del índice.
+    }
 
-    cudaMemcpy(dev_a, a, N * sizeof(int), cudaMemcpyHostToDevice); // Copia a desde la CPU hacia la GPU.
-    cudaMemcpy(dev_b, b, N * sizeof(int), cudaMemcpyHostToDevice); // Copia b desde la CPU hacia la GPU.
+    cudaMemcpy(dev_a, a, N * sizeof(int), cudaMemcpyHostToDevice); // Copia a a la GPU.
+    cudaMemcpy(dev_b, b, N * sizeof(int), cudaMemcpyHostToDevice); // Copia b a la GPU.
 
-    add<<<N, 1>>>(dev_a, dev_b, dev_c); // Ejecuta un bloque con un hilo para cada elemento.
+    add<<<N, 1>>>(dev_a, dev_b, dev_c); // Lanza N bloques con un hilo cada uno.
 
-    cudaMemcpy(c, dev_c, N * sizeof(int), cudaMemcpyDeviceToHost); // Copia c desde la GPU hacia la CPU.
+    cudaMemcpy(c, dev_c, N * sizeof(int), cudaMemcpyDeviceToHost); // Copia c a la CPU.
 
-    for (int i = 0; i < N; ++i) { // Recorre los resultados para mostrarlos.
-        std::printf("%d + %d = %d\n", a[i], b[i], c[i]); // Imprime cada suma calculada.
-    } // Termina la impresión de resultados.
+    for (int i = 0; i < N; ++i) { // Recorre los resultados.
+        std::printf("%d + %d = %d\n", a[i], b[i], c[i]); // Imprime cada suma.
+    }
 
-    cudaFree(dev_a); // Libera la memoria de a en la GPU.
-    cudaFree(dev_b); // Libera la memoria de b en la GPU.
-    cudaFree(dev_c); // Libera la memoria de c en la GPU.
+    cudaFree(dev_a); // Libera a en la GPU.
+    cudaFree(dev_b); // Libera b en la GPU.
+    cudaFree(dev_c); // Libera c en la GPU.
 
-    return 0; // Indica que el programa terminó correctamente.
-} // Termina la función principal.
+    return 0; // Indica que terminó correctamente.
+}

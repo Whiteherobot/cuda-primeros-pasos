@@ -1,30 +1,30 @@
-// Capítulo 3: sumar dos arreglos de forma secuencial en la CPU.
-#include <cstdio> // Permite imprimir los resultados en la terminal.
-#include "book.h" // Incluye las utilidades comunes del curso.
 
-#define N 10 // Define la cantidad de elementos de cada arreglo.
+#include <cstdio> // Permite imprimir los resultados.
+#include "book.h" // Incluye las utilidades comunes.
 
-void add(const int *a, const int *b, int *c) { // Suma dos arreglos y guarda el resultado.
-    int tid = 0; // En la CPU comenzamos con el índice cero.
-    while (tid < N) { // Recorre los elementos mientras el índice sea válido.
-        c[tid] = a[tid] + b[tid]; // Suma los elementos correspondientes de ambos arreglos.
-        tid += 1; // Avanza al siguiente elemento.
-    } // Termina el recorrido de los arreglos.
-} // Termina la función que suma los arreglos.
+#define N 10 // Define la cantidad de elementos.
+
+void add(const int *a, const int *b, int *c) { // Suma los arreglos en la CPU.
+    int tid = 0; // Comienza en el primer índice.
+    while (tid < N) { // Recorre todos los elementos.
+        c[tid] = a[tid] + b[tid]; // Suma los elementos correspondientes.
+        tid += 1; // Avanza al siguiente índice.
+    }
+}
 
 int main() { // Punto de entrada del programa.
-    int a[N], b[N], c[N]; // Declara los arreglos de entrada y el arreglo de salida.
+    int a[N], b[N], c[N]; // Declara los arreglos en la CPU.
 
-    for (int i = 0; i < N; ++i) { // Recorre las posiciones para llenar los arreglos.
-        a[i] = -i; // Guarda el valor negativo del índice en el arreglo a.
-        b[i] = i * i; // Guarda el cuadrado del índice en el arreglo b.
-    } // Termina la inicialización de los arreglos.
+    for (int i = 0; i < N; ++i) { // Inicializa los arreglos.
+        a[i] = -i; // Guarda el negativo del índice.
+        b[i] = i * i; // Guarda el cuadrado del índice.
+    }
 
-    add(a, b, c); // Ejecuta la suma de los arreglos en la CPU.
+    add(a, b, c); // Ejecuta la suma.
 
-    for (int i = 0; i < N; ++i) { // Recorre los resultados para mostrarlos.
+    for (int i = 0; i < N; ++i) { // Recorre los resultados.
         std::printf("%d + %d = %d\n", a[i], b[i], c[i]); // Imprime cada suma.
-    } // Termina la impresión de los resultados.
+    }
 
-    return 0; // Indica que el programa terminó correctamente.
-} // Termina la función principal.
+    return 0; // Indica que terminó correctamente.
+}

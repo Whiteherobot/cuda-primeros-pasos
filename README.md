@@ -18,6 +18,8 @@ y con control de errores en cada llamada a la API. Los armé para probar el tool
 | `08_suma_arreglos_gpu.cu` | Copiar dos arreglos a la GPU, sumarlos con un kernel y recuperar el resultado |
 | `09_suma_bloques.cu` | Procesar los arreglos con un bloque y un hilo por cada elemento |
 | `10_indice_bloque.cu` | Usar `blockIdx.x` para asignar un elemento diferente a cada bloque |
+| `11_suma_hilos.cu` | Usar `threadIdx.x` para asignar un elemento diferente a cada hilo |
+| `12_suma_vectores_grandes.cu` | Sumar vectores grandes con un recorrido por bloques y múltiples elementos por hilo |
 | `teams.cu` | Comprobar en paralelo qué números de un arreglo son primos |
 
 `common/book.h` trae `HANDLE_ERROR`, que corta el programa con el archivo y la línea si una
